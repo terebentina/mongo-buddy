@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.26.0](https://github.com/terebentina/mongo-buddy/compare/v2.25.0...v2.26.0) (2026-12-03)
+
+
+### Features
+
+* **results:** join result view and bulk action buttons into button groups ([144cbe7](https://github.com/terebentina/mongo-buddy/commit/144cbe799a1761ab04f4fbd57bb418eb977cdbad))
+
 ## [2.25.0](https://github.com/terebentina/mongo-buddy/compare/v2.24.3...v2.25.0) (2026-12-03)
 
 
