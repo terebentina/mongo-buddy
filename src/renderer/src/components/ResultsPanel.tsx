@@ -162,7 +162,21 @@ export function ResultsPanel({ viewMode, onViewModeChange, onRowClick }: Results
       ) : viewMode === 'table' ? (
         <DocumentTable onRowClick={onRowClick} />
       ) : (
-        <pre aria-label="JSON results" className="flex-1 min-h-0 overflow-auto p-4 font-mono text-sm">
+        <pre
+          aria-label="JSON results"
+          // Focusable so Ctrl/Cmd+A can be scoped to the results instead of selecting the whole UI
+          tabIndex={0}
+          className="flex-1 min-h-0 overflow-auto p-4 font-mono text-sm outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
+          onKeyDown={(e) => {
+            if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'a') return;
+            e.preventDefault();
+            const range = document.createRange();
+            range.selectNodeContents(e.currentTarget);
+            const selection = window.getSelection();
+            selection?.removeAllRanges();
+            selection?.addRange(range);
+          }}
+        >
           {JSON.stringify(docs, null, 2)}
         </pre>
       )}

@@ -135,6 +135,20 @@ describe('ResultsPanel', () => {
     expect(screen.getByRole('navigation', { name: 'Pagination' })).toBeInTheDocument();
   });
 
+  it('selects only the JSON documents when pressing Ctrl+A after clicking inside them', async () => {
+    const docs = [{ name: 'Alice' }];
+    useStore.setState({
+      acceptedResults: filterResults({ ...useStore.getState().acceptedResults?.appliedQuery }, docs, 1),
+    });
+    render(<ResultsHarness />);
+    await userEvent.click(screen.getByRole('button', { name: 'JSON' }));
+
+    await userEvent.click(screen.getByLabelText('JSON results'));
+    await userEvent.keyboard('{Control>}a{/Control}');
+
+    expect(window.getSelection()?.toString()).toBe(JSON.stringify(docs, null, 2));
+  });
+
   it('replaces JSON with the next loaded page and returns to the table without changing the query', async () => {
     const first = Array.from({ length: 100 }, (_, i) => ({ _id: `first-${i}` }));
     const second = [{ _id: 'second', when: { $date: '2026-09-27T00:00:00Z' } }];
