@@ -140,6 +140,19 @@ describe('ResultsPanel', () => {
     expect(screen.getByRole('navigation', { name: 'Pagination' })).toBeInTheDocument();
   });
 
+  it('keeps the current view when its toggle is clicked again', async () => {
+    const docs = [{ name: 'Alice' }];
+    useStore.setState({
+      acceptedResults: filterResults({ ...useStore.getState().acceptedResults?.appliedQuery }, docs, 1),
+    });
+    render(<ResultsHarness />);
+    await userEvent.click(screen.getByRole('button', { name: 'JSON' }));
+    await userEvent.click(screen.getByRole('button', { name: 'JSON' }));
+
+    expect(screen.getByRole('button', { name: 'JSON' })).toHaveAttribute('aria-pressed', 'true');
+    expect(jsonResults().state.doc.toString()).toBe(JSON.stringify(docs, null, 2));
+  });
+
   it('selects only the JSON documents when pressing Ctrl+A after clicking inside them', async () => {
     const docs = [{ name: 'Alice' }];
     useStore.setState({

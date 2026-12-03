@@ -1,4 +1,6 @@
 import { useCallback, useMemo, useState } from 'react';
+import { Toggle } from '@base-ui/react/toggle';
+import { ToggleGroup } from '@base-ui/react/toggle-group';
 import { SlidersHorizontal } from 'lucide-react';
 import { EditorView } from '@codemirror/view';
 import { EditorState } from '@codemirror/state';
@@ -7,6 +9,7 @@ import { baseExtensions } from '../lib/editor';
 import { useStore } from '../store';
 import { DOCUMENTS_PER_PAGE } from '../collection-query';
 import { Button } from './ui/button';
+import { ButtonGroup } from './ui/button-group';
 import { Popover, PopoverTrigger, PopoverContent } from './ui/popover';
 import { DocumentTable } from './DocumentTable';
 import { DeleteResultsDialog } from './DeleteResultsDialog';
@@ -172,28 +175,25 @@ export function ResultsPanel({ viewMode, onViewModeChange, onRowClick }: Results
   return (
     <section aria-label="Results" className="flex flex-1 min-h-0 flex-col">
       <div role="group" aria-label="Result actions" className="flex items-center gap-3 border-y px-2 py-2">
-        <div role="group" aria-label="Result view" className="flex items-center gap-1">
-          <Button
-            size="sm"
-            variant={viewMode === 'table' ? 'default' : 'outline'}
-            aria-pressed={viewMode === 'table'}
-            onClick={() => onViewModeChange('table')}
-          >
+        <ToggleGroup
+          value={[viewMode]}
+          // Clicking the pressed toggle empties the value; a view must always be selected
+          onValueChange={(value: ResultViewMode[]) => value[0] && onViewModeChange(value[0])}
+          render={<ButtonGroup aria-label="Result view" />}
+        >
+          <Toggle value="table" render={<Button size="sm" variant={viewMode === 'table' ? 'default' : 'outline'} />}>
             Table
-          </Button>
-          <Button
-            size="sm"
-            variant={viewMode === 'json' ? 'default' : 'outline'}
-            aria-pressed={viewMode === 'json'}
-            onClick={() => onViewModeChange('json')}
-          >
+          </Toggle>
+          <Toggle value="json" render={<Button size="sm" variant={viewMode === 'json' ? 'default' : 'outline'} />}>
             JSON
-          </Button>
-        </div>
+          </Toggle>
+        </ToggleGroup>
         <ProjectionPopover />
         <div className="flex-1" />
-        <DeleteResultsDialog />
-        <UpdateManyDialog />
+        <ButtonGroup aria-label="Bulk actions">
+          <DeleteResultsDialog />
+          <UpdateManyDialog />
+        </ButtonGroup>
       </div>
       {!loading && error && (
         <div role="alert" className="px-4 py-2 text-sm text-destructive">
