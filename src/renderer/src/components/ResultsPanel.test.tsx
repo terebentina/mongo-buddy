@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, fireEvent, render, screen, waitFor, within } from '@testing-library/react';
 import userEvent from '@testing-library/user-event';
+import { EditorView } from '@codemirror/view';
 import { ResultsPanel, type ResultViewMode } from './ResultsPanel';
 import { useStore } from '../store';
 import { Toaster, toast } from 'sonner';
@@ -21,6 +22,10 @@ const mockApi = {
   disconnect: vi.fn().mockResolvedValue({ ok: true, data: undefined }),
   onConnectionState: vi.fn<(cb: (state: ConnectionState) => void) => () => void>(),
 };
+
+function jsonResults(): EditorView {
+  return EditorView.findFromDOM(screen.getByLabelText('JSON results'))!;
+}
 
 function ResultsHarness() {
   const [viewMode, setViewMode] = useState<ResultViewMode>('table');
@@ -128,7 +133,7 @@ describe('ResultsPanel', () => {
     expect(screen.getByRole('columnheader', { name: '_id' })).toBeInTheDocument();
     await userEvent.click(within(actions).getByRole('button', { name: 'JSON' }));
 
-    expect(screen.getByLabelText('JSON results').textContent).toBe(JSON.stringify(docs, null, 2));
+    expect(jsonResults().state.doc.toString()).toBe(JSON.stringify(docs, null, 2));
     expect(screen.queryByRole('table')).not.toBeInTheDocument();
     expect(screen.getByRole('button', { name: 'JSON' })).toHaveAttribute('aria-pressed', 'true');
     expect(mockApi.find).not.toHaveBeenCalled();
@@ -146,7 +151,8 @@ describe('ResultsPanel', () => {
     await userEvent.click(screen.getByLabelText('JSON results'));
     await userEvent.keyboard('{Control>}a{/Control}');
 
-    expect(window.getSelection()?.toString()).toBe(JSON.stringify(docs, null, 2));
+    const { main } = jsonResults().state.selection;
+    expect(jsonResults().state.sliceDoc(main.from, main.to)).toBe(JSON.stringify(docs, null, 2));
   });
 
   it('replaces JSON with the next loaded page and returns to the table without changing the query', async () => {
@@ -161,7 +167,7 @@ describe('ResultsPanel', () => {
     await userEvent.click(screen.getByRole('button', { name: 'JSON' }));
     await userEvent.click(screen.getByRole('button', { name: 'Next' }));
 
-    expect(screen.getByLabelText('JSON results').textContent).toBe(JSON.stringify(second, null, 2));
+    expect(jsonResults().state.doc.toString()).toBe(JSON.stringify(second, null, 2));
     expect(screen.getByRole('spinbutton')).toHaveValue(2);
     expect((useStore.getState().acceptedResults?.appliedQuery as FilterAppliedQuery | undefined)?.skip).toBe(100);
     await userEvent.click(screen.getByRole('button', { name: 'Table' }));
@@ -178,7 +184,7 @@ describe('ResultsPanel', () => {
     render(<ResultsHarness />);
 
     await userEvent.click(screen.getByRole('button', { name: 'JSON' }));
-    expect(screen.getByLabelText('JSON results').textContent).toBe(JSON.stringify(docs, null, 2));
+    expect(jsonResults().state.doc.toString()).toBe(JSON.stringify(docs, null, 2));
     expect(mockApi.find).not.toHaveBeenCalled();
   });
 

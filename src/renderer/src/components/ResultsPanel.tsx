@@ -1,5 +1,9 @@
-import { useState } from 'react';
+import { useCallback, useMemo, useState } from 'react';
 import { SlidersHorizontal } from 'lucide-react';
+import { EditorView } from '@codemirror/view';
+import { EditorState } from '@codemirror/state';
+import { foldGutter, foldKeymap } from '@codemirror/language';
+import { baseExtensions } from '../lib/editor';
 import { useStore } from '../store';
 import { DOCUMENTS_PER_PAGE } from '../collection-query';
 import { Button } from './ui/button';
@@ -105,6 +109,45 @@ function ProjectionPopover() {
   );
 }
 
+const jsonResultsTheme = EditorView.theme({
+  '&': { height: '100%' },
+  '.cm-scroller': { overflow: 'auto' },
+  '.cm-foldGutter .cm-gutterElement': {
+    fontSize: '1.2em',
+    lineHeight: '1.2',
+    padding: '0 2px',
+  },
+});
+
+function JsonResults({ docs }: { docs: unknown[] }) {
+  const json = useMemo(() => JSON.stringify(docs, null, 2), [docs]);
+
+  // Keyed on the JSON text so unrelated re-renders (e.g. typing a page number) keep scroll and selection
+  const editorRefCallback = useCallback(
+    (node: HTMLDivElement | null) => {
+      if (!node) return;
+      const view = new EditorView({
+        state: EditorState.create({
+          doc: json,
+          extensions: [
+            ...baseExtensions({ extraKeymaps: foldKeymap }),
+            jsonResultsTheme,
+            foldGutter(),
+            // Not EditorView.editable(false): the content must stay focusable for scoped Ctrl/Cmd+A and search
+            EditorState.readOnly.of(true),
+            EditorView.contentAttributes.of({ 'aria-label': 'JSON results' }),
+          ],
+        }),
+        parent: node,
+      });
+      return () => view.destroy();
+    },
+    [json]
+  );
+
+  return <div ref={editorRefCallback} className="flex-1 min-h-0" />;
+}
+
 export function ResultsPanel({ viewMode, onViewModeChange, onRowClick }: ResultsPanelProps) {
   const acceptedResults = useStore((s) => s.acceptedResults);
   const appliedQuery = acceptedResults?.appliedQuery;
@@ -162,23 +205,7 @@ export function ResultsPanel({ viewMode, onViewModeChange, onRowClick }: Results
       ) : viewMode === 'table' ? (
         <DocumentTable onRowClick={onRowClick} />
       ) : (
-        <pre
-          aria-label="JSON results"
-          // Focusable so Ctrl/Cmd+A can be scoped to the results instead of selecting the whole UI
-          tabIndex={0}
-          className="flex-1 min-h-0 overflow-auto p-4 font-mono text-sm outline-hidden focus-visible:ring-1 focus-visible:ring-ring"
-          onKeyDown={(e) => {
-            if (!(e.ctrlKey || e.metaKey) || e.key.toLowerCase() !== 'a') return;
-            e.preventDefault();
-            const range = document.createRange();
-            range.selectNodeContents(e.currentTarget);
-            const selection = window.getSelection();
-            selection?.removeAllRanges();
-            selection?.addRange(range);
-          }}
-        >
-          {JSON.stringify(docs, null, 2)}
-        </pre>
+        <JsonResults docs={docs} />
       )}
       <div className="flex items-center justify-between gap-4 border-t px-4 py-2">
         <nav aria-label="Pagination" className="flex items-center gap-4">
