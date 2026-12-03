@@ -2,6 +2,13 @@
 
 All notable changes to this project will be documented in this file. See [commit-and-tag-version](https://github.com/absolute-version/commit-and-tag-version) for commit guidelines.
 
+## [2.24.3](https://github.com/terebentina/mongo-buddy/compare/v2.24.2...v2.24.3) (2026-12-03)
+
+
+### Bug Fixes
+
+* **results:** scope Ctrl/Cmd+A to the JSON results view ([1e49c37](https://github.com/terebentina/mongo-buddy/commit/1e49c373c473cc888fb143be372b9ced0335a615))
+
 ## [2.24.2](https://github.com/terebentina/mongo-buddy/compare/v2.24.1...v2.24.2) (2026-11-20)
 
 
